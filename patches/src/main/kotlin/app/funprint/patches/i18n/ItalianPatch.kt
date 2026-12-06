@@ -130,6 +130,23 @@ private fun translateModule(text: String, translations: Map<String, String>): Tr
     if (exports < 0 || exports - module > 800) return Translation(text, false, 0)
     val open = exports + "e.exports=".length
     if (text.getOrNull(open) != '{') return Translation(text, false, 0)
+    return translateObject(text, open, translations)
+}
+
+/**
+ * 8.12 keeps each language in `static/languages/<code>.json` instead of a webpack module.
+ * The file is `{ "message": { "ytb": "...", ... } }`.
+ */
+private fun translateLanguageFile(text: String, translations: Map<String, String>): Translation {
+    val marker = "\"message\""
+    val at = text.indexOf(marker)
+    if (at < 0) return Translation(text, false, 0)
+    val open = text.indexOf('{', at + marker.length)
+    if (open < 0 || open - at > 40) return Translation(text, false, 0)
+    return translateObject(text, open, translations)
+}
+
+private fun translateObject(text: String, open: Int, translations: Map<String, String>): Translation {
     val end = objectEnd(text, open)
     val blob = StringBuilder(text.substring(open, end))
     var replaced = 0
@@ -143,6 +160,7 @@ private fun translateModule(text: String, translations: Map<String, String>): Tr
         if (colon >= blob.length || blob[colon] != ':') continue
         var quoteAt = colon + 1
         while (quoteAt < blob.length && blob[quoteAt].isWhitespace()) quoteAt++
+        if (quoteAt >= blob.length) continue
         val quote = blob[quoteAt]
         if (quote != '"' && quote != '\'') continue
         var cursor = quoteAt + 1
@@ -165,6 +183,7 @@ private fun translateModule(text: String, translations: Map<String, String>): Tr
             raw.append(char)
             cursor++
         }
+        if (cursor >= blob.length) continue
         if (jsUnescape(raw.toString()) == value) continue
         blob.replace(quoteAt, cursor + 1, "\"${jsEscape(value)}\"")
         replaced++
@@ -175,7 +194,7 @@ private fun translateModule(text: String, translations: Map<String, String>): Tr
 @Suppress("unused")
 val italianPatch = patch(
     name = "Italiano",
-    description = "Sostituisce le 1914 stringhe della lingua italiana con la traduzione sistemata sulla 8.10.01. Le chiavi nuove di una versione successiva restano com'erano.",
+    description = "Sostituisce le stringhe della lingua italiana con la traduzione sistemata sulla 8.10.01. Nella 8.12 sta in static/languages/it.json; le chiavi nuove restano quelle dell'app.",
     default = true,
 ) {
     compatibleWith(FUNPRINT_COMPATIBILITY)
@@ -183,14 +202,18 @@ val italianPatch = patch(
     execute {
         val translations = loadTranslations()
         var modules = 0
-        patchWwwFiles(setOf(".js")) { _, text ->
-            val result = translateModule(text, translations)
+        patchWwwFiles(setOf(".js", ".json")) { path, text ->
+            val result = when {
+                path.endsWith("/languages/it.json") -> translateLanguageFile(text, translations)
+                path.endsWith(".js") -> translateModule(text, translations)
+                else -> Translation(text, false, 0)
+            }
             if (result.found) modules++
             result.text
         }
         if (modules == 0) {
             throw PatchException(
-                "Modulo della lingua italiana non trovato. Il bundle non ha più case\"it\":….it=a(\"…\")."
+                "Modulo della lingua italiana non trovato. Non c'è né case\"it\" né static/languages/it.json."
             )
         }
     }
