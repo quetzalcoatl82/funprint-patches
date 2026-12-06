@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T15:01:00",
-  "description": "Toglie pubblicità e telemetria da Fun Print 8.10.01, mette l'interfaccia in italiano e lo fa partire dopo la rifirma.",
-  "download_url": "https://github.com/quetzalcoatl82/funprint-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
-  "version": "1.0.0",
+  "created_at": "2026-12-06T15:19:41",
+  "description": "Dichiara Fun Print 8.12.01 come versione da patchare, oltre alla 8.10.01 su cui le patch sono state verificate.",
+  "download_url": "https://github.com/quetzalcoatl82/funprint-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
+  "version": "1.0.1",
   "public_key": "dIHJNau7Z75gDcIrzmKb4D11WjmRmtSMTm2c9Fx7ciI="
 }

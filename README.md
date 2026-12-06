@@ -1,6 +1,6 @@
 # Patch Fun Print per Morphe
 
-Patch per [Morphe](https://morphe.software) ricavate da Fun Print 8.10.01 (`com.fun.mxw`). Si applicano all'XAPK originale, anche a una versione più nuova: i punti nel codice offuscato sono cercati per stringhe e chiamate stabili, non per il nome della classe.
+Patch per [Morphe](https://morphe.software) ricavate da Fun Print 8.10.01 (`com.fun.mxw`) e dichiarate anche per la 8.12.01. I punti nel codice offuscato sono cercati per stringhe e chiamate stabili, non per il nome della classe.
 
 | Patch | Cosa fa |
 |---|---|
